@@ -10,6 +10,7 @@ from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 import bubblelights as b
 import settings
+from picker import Picker
 
 PATTERNS = ("flash", "cycle", "solid")
 
@@ -99,7 +100,7 @@ class Editor(Adw.ApplicationWindow):
         self.listing.connect("row-selected", self.select)
         side.append(Gtk.ScrolledWindow(child=self.listing, vexpand=True,
                     hscrollbar_policy=Gtk.PolicyType.NEVER))
-        side.append(line(*[button(text, lambda k=kind: self.add(k))
+        side.append(line(*[button(text, lambda k=kind: self.pick(k))
                            for text, kind in [("Add person", "person"), ("Add group", "group")]]))
         side.append(Gtk.Separator())
         self.base_row = Gtk.Box(spacing=8)
@@ -188,6 +189,29 @@ class Editor(Adw.ApplicationWindow):
         subtitle.set_text(("Group" if group else "Person") + " · " +
                           rule.get("pattern", "flash").capitalize())
 
+    def pick(self, kind, replace=False):
+        existing = {r.get("person", r.get("group", "")).strip().casefold(): i
+                    for i, r in enumerate(self.rules)}
+
+        def choose(name):
+            if name and name.casefold() in existing:
+                index = existing[name.casefold()]
+                self.listing.select_row(self.listing.get_row_at_index(index))
+                self.notice("Opened the existing rule for this name")
+            elif replace:
+                if name:
+                    self.name.set_text(name)
+                self.name.grab_focus()
+            else:
+                self.add(kind)
+                if name:
+                    self.name.set_text(name)
+
+        dialog = Picker(kind, choose, existing)
+        dialog.present(self)
+        dialog.search.grab_focus()
+        return dialog
+
     def add(self, kind):
         self.rules.append({kind: "", "colors": ["#FF1493"], "pattern": "flash"})
         self.changed()
@@ -209,9 +233,9 @@ class Editor(Adw.ApplicationWindow):
         kind = "person" if "person" in rule else "group"
         self.form.append(line(label("Person" if kind == "person" else "Group chat", "title-1"),
                               button("Remove", self.remove, "destructive-action")))
-        self.name = Gtk.Entry(text=rule[kind], placeholder_text="Name as shown in BlueBubbles")
+        self.name = Gtk.Entry(hexpand=True, text=rule[kind], placeholder_text="Name as shown in BlueBubbles")
         self.name.connect("changed", lambda w: self.update(kind, w.get_text()))
-        self.form.append(self.name)
+        self.form.append(line(self.name, button("Choose…", lambda: self.pick(kind, True))))
         self.form.append(label("Use the exact notification name, including spaces.", "dim-label"))
         self.pattern = Gtk.DropDown.new_from_strings(["Flash", "Cycle", "Solid"])
         self.pattern.set_selected(PATTERNS.index(rule.get("pattern", "flash")))

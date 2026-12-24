@@ -34,6 +34,27 @@ class EditorTest(unittest.TestCase):
             window.present()
             settle(.5)
             self.addCleanup(window.destroy)
+            with patch("picker.names", return_value=["Book Club", "Rock & Roll", "New"]):
+                picker = window.pick("group")
+                deadline = time.monotonic() + 4
+                while not picker.rows and time.monotonic() < deadline:
+                    settle(.05)
+                self.assertTrue(picker.rows)
+                picker.search.set_text("ROCK")
+                picker.search.emit("activate")
+                settle(.3)
+                self.assertEqual(window.name.get_text(), "Rock & Roll")
+                self.assertEqual(len(window.rules), 4)
+                picker = window.pick("group")
+                deadline = time.monotonic() + 4
+                while not picker.rows and time.monotonic() < deadline:
+                    settle(.05)
+                self.assertTrue(picker.rows)
+                picker.listing.emit("row-activated", picker.rows[0][1])
+                settle(.3)
+                self.assertEqual(window.name.get_text(), "Book Club")
+                self.assertEqual(len(window.rules), 4)
+                window.reload()
             window.add("group")
             window.name.set_text("Cycling")
             window.pattern.set_selected(1)
