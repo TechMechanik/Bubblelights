@@ -2,7 +2,15 @@
 
 Give each BlueBubbles conversation a desktop lighting pattern. A Linux user service watches BlueBubbles notification titles on the session bus and drives all lighting channels of a Gigabyte RGB Fusion 2.0 5702 controller (048d:5702) through liquidctl.
 
-## Customize
+## Desktop editor
+
+Run `./install-editor.sh` from this checkout and open **Bubblelights** from the GNOME app menu. Alternatively run `./editor.py`. The editor uses GTK 4.12+ and libadwaita 1.5+ through PyGObject (Ubuntu packages gir1.2-gtk-4.0 and gir1.2-adw-1). Keep the checkout in place. After upgrading from the CLI-only version, restart the listener once with `systemctl --user restart bubblelights.service`.
+
+Choose **Add person** or **Add group**, search the local BlueBubbles directory and select a name. **Choose…** changes an existing rule. Selecting a configured name opens its rule. Manual entry is available for missing names. Click a color swatch to edit it. Choose a pattern and adjust the timings. **Preview** plays the draft on screen. **Test on LEDs** runs it on the controller and ends at the selected return color, even if unsaved. **Stop** ends playback early. The listener waits for hardware tests to finish.
+
+**Save** writes all conversations together. **Revert** reloads the last saved version. Saving rewrites the TOML and drops comments. Removing every rule disables matching. The editor and listener run independently.
+
+## Manual configuration
 
 Edit `~/.config/bubblelights/config.toml`. Changes take effect on the next notification. Start with [example.toml](example.toml). Keep real names in the private config, outside Git.
 
@@ -79,3 +87,15 @@ bash test_bus.sh
 ```
 
 The second test needs dbus-run-session and dbus-daemon. It starts an isolated bus and a fake liquidctl, sends synthetic notifications and verifies the exact output sequence including the base color.
+
+## Local BlueBubbles directory
+
+The picker reads the Linux Flatpak cache at ~/.var/app/app.bluebubbles.BlueBubbles/data/bluebubbles/objectbox each time it opens. Install uv and prepare the isolated reader dependency once before using the picker.
+
+```sh
+uv run --no-project --no-config --with lmdb==3.0.0 python -I -c 'import lmdb'
+```
+
+At runtime the reader runs offline in a separate process. It selects contacts, handles, chats and their links, skipping deleted chats. Unsaved direct contacts may appear as addresses. Generated group names follow the desktop client's participant naming convention. No message rows are queried. Only names you save go into the private settings file.
+
+This uses the internal [Desktop 2.1.6 schema](https://github.com/BlueBubblesApp/bluebubbles-app/blob/f931e26a1b7c4e8b87047b701ad356cd7850971d/lib/generated/objectbox-model.json). Updates to BlueBubbles can change the format. Results depend on what has synced locally. Identical titles cannot be distinguished by the notification listener. For a renamed group, open its rule and choose its new name.

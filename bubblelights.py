@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """Translate BlueBubbles notification titles to RGB Fusion effects."""
 import argparse
+import fcntl
+import os
 import queue
 import re
 import shutil
@@ -27,8 +29,12 @@ def color(value):
 def load(path):
     with path.open("rb") as stream:
         config = tomllib.load(stream)
-    if set(config) - {"base", "rule"} or not config.get("rule"):
-        raise ValueError("Expected base and at least one [[rule]]")
+    return validate(config)
+
+
+def validate(config):
+    if set(config) - {"base", "rule"} or not isinstance(config.get("rule"), list):
+        raise ValueError("Expected base and a rule list")
     rules = {}
     for rule in config["rule"]:
         kind, = set(rule) & {"person", "group"}
@@ -81,7 +87,8 @@ def frames(rule):
 
 def write(rgb):
     binary = shutil.which("liquidctl")
-    cmd = [binary] if binary else ["uvx", "--offline", "--from", "liquidctl==1.16.0", "liquidctl"]
+    uvx = shutil.which("uvx") or str(Path.home() / ".local/bin/uvx")
+    cmd = [binary] if binary else [uvx, "--offline", "--from", "liquidctl==1.16.0", "liquidctl"]
     subprocess.run(cmd + ["--match", DEVICE, "set", "sync", "color", "fixed", rgb],
                    check=True, timeout=6, stdout=subprocess.DEVNULL)
 
@@ -96,6 +103,14 @@ def play(base, rule, output=write, wait=STOP.wait):
         output(base)
 
 
+def exclusive_play(base, rule, wait=STOP.wait, *, blocking=True):
+    folder = Path(os.environ.get("XDG_RUNTIME_DIR", Path.home() / ".cache"))
+    folder.mkdir(exist_ok=True)
+    with (folder / "bubblelights.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX if blocking else fcntl.LOCK_EX | fcntl.LOCK_NB)
+        play(base, rule, wait=wait)
+
+
 def worker():
     while not STOP.is_set():
         try:
@@ -103,7 +118,7 @@ def worker():
         except queue.Empty:
             continue
         try:
-            play(base, rule)
+            exclusive_play(base, rule)
         except Exception as exc:
             print(f"Effect failed ({type(exc).__name__}). Check config and device access.",
                   file=sys.stderr, flush=True)
@@ -168,7 +183,7 @@ def main():
     elif args.action == "preview":
         if not 1 <= args.number <= len(rules):
             parser.error("Rule number out of range")
-        play(base, list(rules.values())[args.number - 1])
+        exclusive_play(base, list(rules.values())[args.number - 1])
     else:
         listen(args.config)
 
