@@ -3,10 +3,9 @@
 set -euo pipefail
 umask 022
 cd "$(dirname "$0")/.."
-tag=v1.0.0
-revision=a68bd7073d7410e0cfaa5fcf8e261d5611192e37
-test "$(git rev-parse "$tag^{}")" = "$revision"
-export SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$revision")
+revision=$(git rev-parse --verify HEAD)
+# Pin the release build timestamp so documentation-only merges do not change the archive.
+export SOURCE_DATE_EPOCH=1798089052
 out=${1:-dist}
 mkdir -p "$out"
 stage=$(mktemp -d)
@@ -17,7 +16,7 @@ doc=$root/usr/share/doc/bubblelights
 install -d "$root"/{DEBIAN,usr/bin,usr/lib/systemd/user,usr/lib/udev/rules.d,usr/share/applications} "$app" "$doc/examples"
 cat > "$root/DEBIAN/control" <<'CONTROL'
 Package: bubblelights
-Version: 1.0.0-1
+Version: 1.0.1-1
 Section: utils
 Priority: optional
 Architecture: all
@@ -43,6 +42,7 @@ path.write_text(source[:start] + '''    helper = Path(__file__).resolve().with_n
                             ''' + source[end:])
 PY
 git show "$revision:70-bubblelights.rules" > "$root/usr/lib/udev/rules.d/70-bubblelights.rules"
+git show "$revision:LICENSE" > "$doc/copyright"
 git show "$revision:example.toml" > "$doc/examples/example.toml"
 git show "$revision:bubblelights.service" |
     sed -e '/^Environment=PATH=/d' -e 's|^ExecStart=.*|ExecStart=/usr/bin/bubblelights listen|' \
@@ -85,4 +85,4 @@ its local unit link and launcher aside. Preserve your settings in
 Before uninstalling, run systemctl --user disable --now bubblelights.service.
 GUIDE
 (cd "$root"; find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums)
-dpkg-deb --root-owner-group -Zxz --build "$root" "$out/bubblelights_1.0.0-1_all.deb"
+dpkg-deb --root-owner-group -Zxz --build "$root" "$out/bubblelights_1.0.1-1_all.deb"
