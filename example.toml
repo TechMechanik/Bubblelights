@@ -1,0 +1,23 @@
+base = "#00FF00"
+
+[[rule]]
+person = "Alex Example"
+pattern = "flash"
+colors = ["#FF1493"]
+repeat = 3
+step_ms = 350
+hold_ms = 5000
+
+[[rule]]
+group = "Book Club"
+pattern = "cycle"
+colors = ["#00FFFF", "#8000FF"]
+repeat = 2
+step_ms = 600
+hold_ms = 1000
+
+[[rule]]
+person = "Sam Example"
+pattern = "solid"
+colors = ["#FF8800"]
+hold_ms = 3000
