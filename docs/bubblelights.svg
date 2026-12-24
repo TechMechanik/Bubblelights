@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 178" width="1000" height="178" role="img" aria-labelledby="title">
+  <title id="title">Bubblelights</title>
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#bccfff" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#bccfff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="lamp">
+      <circle r="20" fill="url(#halo)"/>
+      <circle r="6.5" fill="currentColor"/>
+    </g>
+    <g id="lights" xmlns:xlink="http://www.w3.org/1999/xlink">
+      <use xlink:href="#lamp" x="0"/><use xlink:href="#lamp" x="30"/>
+      <use xlink:href="#lamp" x="60"/><use xlink:href="#lamp" x="90"/>
+      <use xlink:href="#lamp" x="120"/><use xlink:href="#lamp" x="150"/>
+    </g>
+  </defs>
+  <rect width="1000" height="178" rx="24" fill="#10131e"/>
+  <g xmlns:xlink="http://www.w3.org/1999/xlink">
+    <g color="#ff429b"><use xlink:href="#lights" x="52" y="59"/></g>
+    <g color="#56e9ef"><use xlink:href="#lights" x="52" y="89"/></g>
+    <g color="#b289ff"><use xlink:href="#lights" x="52" y="119"/></g>
+    <g color="#ff429b"><use xlink:href="#lights" x="798" y="59"/></g>
+    <g color="#56e9ef"><use xlink:href="#lights" x="798" y="89"/></g>
+    <g color="#b289ff"><use xlink:href="#lights" x="798" y="119"/></g>
+  </g>
+  <text x="500" y="113" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="74" letter-spacing="-2" fill="#fafaff">Bubblelights</text>
+</svg>
