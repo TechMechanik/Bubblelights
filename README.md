@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://github.com/TechMechanik/Bubblelights/releases/download/v1.0.0/bubblelights_1.0.0-1_all.deb">Download v1.0.0 (.deb)</a></strong> ·
   <a href="#before-you-start">Compatibility</a> ·
   <a href="#install-on-gnome">Install</a> ·
   <a href="#your-first-pattern">First pattern</a> ·
@@ -33,56 +34,51 @@ Three pink flashes for a friend. Cyan and violet for the book club. A steady amb
 
 ## Install on GNOME
 
-These steps use Ubuntu packages and run Bubblelights from source. Run these commands as your desktop user with GitHub access to this repository. Only the package installation and optional device permission rule need administrator access.
+**[Download Bubblelights 1.0.0 for Debian and Ubuntu](https://github.com/TechMechanik/Bubblelights/releases/download/v1.0.0/bubblelights_1.0.0-1_all.deb)** · [Release notes](https://github.com/TechMechanik/Bubblelights/releases/tag/v1.0.0)
 
-### 1. Get the editor
-
-Use a recent Ubuntu release with the versions listed above. If your distribution doesn't package `uv`, follow the [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/) and omit it from the package list.
-
-```sh
-sudo apt install git python3-gi python3-dbus gir1.2-gtk-4.0 gir1.2-adw-1 uv
-mkdir -p "$HOME/Projects"
-git clone https://github.com/TechMechanik/Bubblelights.git "$HOME/Projects/bubblelights"
-cd "$HOME/Projects/bubblelights"
-./install-editor.sh
-```
-
-Already have the source? Run `./install-editor.sh` from the project folder. The launcher points to that folder, and the service expects `~/Projects/bubblelights`. Keep it in place. If you use another directory, adjust `ExecStart` in [bubblelights.service](bubblelights.service) before enabling it.
-
-### 2. Prepare the contact picker
-
-Open BlueBubbles and let your chats sync. Run this once while online to cache the Python dependency. Skip this step if you prefer to enter names yourself.
-
-```sh
-uv run --no-project --no-config --with lmdb==3.0.0 python -I -c 'import lmdb'
-```
-
-### 3. Check your lights
-
-This command caches the lighting tool and lists detected devices. It leaves the current color alone.
-
-```sh
-uvx --from liquidctl==1.16.0 liquidctl list
-```
-
-Look for **Gigabyte RGB Fusion 2.0 5702 Controller**. If it's missing, use **Preview** in the editor while you check your hardware. If you already have `liquidctl` on your PATH, Bubblelights uses that copy first.
+The package includes the GNOME launcher, notification service and USB permission rule. APT installs the lighting and contact picker dependencies. You can skip Git, Python environment setup and `uv`.
 
 <details>
-<summary><strong>Controller detected but access denied?</strong></summary>
+<summary><strong>Already running Bubblelights from source? Switch without losing your rules.</strong></summary>
 
-Review the [udev rule](70-bubblelights.rules). It grants the active local user access to the matching HID device. Install the rule from the project folder and reboot.
+Save your changes and close the editor. The old per-user launcher and service can override the packaged versions. Stop the old listener before installing.
 
 ```sh
-sudo install -o root -g root -m 0644 70-bubblelights.rules /etc/udev/rules.d/70-bubblelights.rules
+systemctl --user disable --now bubblelights.service
 ```
 
-After reboot, open Bubblelights as your regular user.
+Move these files aside if they point to your source checkout. Renaming them with a `.backup` suffix is enough.
+
+- `~/.config/systemd/user/bubblelights.service`
+- `~/.local/share/applications/io.github.bubblelights.Editor.desktop` (or the launcher under `$XDG_DATA_HOME/applications`)
+
+Keep `~/.config/bubblelights/config.toml`. The packaged editor reads the same settings. After installing, follow [Start listening at login](#start-listening-at-login) to enable the packaged service.
 
 </details>
 
+### Install the package
+
+Open a terminal in the folder containing the downloaded file. Check the SHA-256 before installing.
+
+```sh
+echo '85d3ae57c0572418b37bc7bc52b6b82dc5f76c1c1cfbcefb03b6ede428d904d8  bubblelights_1.0.0-1_all.deb' | sha256sum -c -
+```
+
+Continue only if the result says `OK`.
+
+```sh
+sudo apt install ./bubblelights_1.0.0-1_all.deb
+```
+
+If APT reports unmet dependencies, check your distribution's package versions. This build requires Python 3.11+, GTK 4.12+, libadwaita 1.5+, GLib 2.80+ and liquidctl 1.16+. See the [packaging guide](packaging/README.md) for build details.
+
+### Check your lights
+
+Run `liquidctl list` as your desktop user. Look for **Gigabyte RGB Fusion 2.0 5702 Controller**. If you see a permission error, reboot to apply the packaged udev rule. You can still use **Preview** without a controller.
+
 ## Your first pattern
 
-Open **Bubblelights** from the GNOME app menu or run `./editor.py` in the project folder.
+Open **Bubblelights** from the GNOME app menu or run `bubblelights-editor`.
 
 1. **Pick a conversation.** Choose **Add person** or **Add group**. Search for a name and select it. For manual entry, use the name shown in the desktop notification.
 2. **Pick a pattern.** Click the color swatch. For the book club example, choose **Cycle**, set the first color to `#00FFFF`, then use **Add color** for `#8000FF`.
@@ -101,9 +97,9 @@ Open **Bubblelights** from the GNOME app menu or run `./editor.py` in the projec
 After saving your first rule, run these commands once. The listener starts immediately and runs independently of the editor.
 
 ```sh
-cd "$HOME/Projects/bubblelights"
-./bubblelights.py check
-systemctl --user enable --now "$PWD/bubblelights.service"
+bubblelights check
+systemctl --user daemon-reload
+systemctl --user enable --now bubblelights.service
 systemctl --user is-active bubblelights.service
 ```
 
@@ -127,8 +123,8 @@ Bubblelights works locally. It needs no BlueBubbles server password or API key.
 
 | Symptom | First thing to check |
 | --- | --- |
-| No contacts or groups | Open BlueBubbles, let it sync, then reopen the picker. Repeat the [picker setup](#2-prepare-the-contact-picker) if the uv cache was cleared. |
-| Preview works but the LEDs stay dark | Check the controller name and permissions in [Check your lights](#3-check-your-lights). |
+| No contacts or groups | Open BlueBubbles, let it sync, then reopen the picker. The package uses the system LMDB library. You can also select **Enter name manually**. |
+| Preview works but the LEDs stay dark | Check the controller name and permissions in [Check your lights](#check-your-lights). |
 | LED test works but messages do nothing | Check that a desktop notification appeared, compare its title with the rule, then check the service below. |
 | Some alerts get skipped | One matching effect can wait while another plays. Further matches during that burst are dropped. Try shorter holds. |
 
@@ -138,6 +134,64 @@ journalctl --user -u bubblelights.service -n 30 --no-pager
 ```
 
 ## Reference
+
+<details>
+<summary><strong>Install from source instead of the .deb</strong></summary>
+
+**Get the editor**
+
+Use a recent Ubuntu release with the versions listed above. If your distribution doesn't package `uv`, follow the [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/) and omit it from the package list.
+
+```sh
+sudo apt install git python3-gi python3-dbus gir1.2-gtk-4.0 gir1.2-adw-1 uv
+mkdir -p "$HOME/Projects"
+git clone https://github.com/TechMechanik/Bubblelights.git "$HOME/Projects/bubblelights"
+cd "$HOME/Projects/bubblelights"
+./install-editor.sh
+```
+
+Already have the source? Run `./install-editor.sh` from the project folder. The launcher points to that folder, and the service expects `~/Projects/bubblelights`. Keep it in place. If you use another directory, adjust `ExecStart` in [bubblelights.service](bubblelights.service) before enabling it.
+
+**Prepare the contact picker**
+
+Open BlueBubbles and let your chats sync. Run this once while online to cache the Python dependency. Skip this step if you prefer to enter names yourself.
+
+```sh
+uv run --no-project --no-config --with lmdb==3.0.0 python -I -c 'import lmdb'
+```
+
+**Check your lights**
+
+This command caches the lighting tool and lists detected devices. It leaves the current color alone.
+
+```sh
+uvx --from liquidctl==1.16.0 liquidctl list
+```
+
+Look for **Gigabyte RGB Fusion 2.0 5702 Controller**. If it's missing, use **Preview** in the editor while you check your hardware. If you already have `liquidctl` on your PATH, Bubblelights uses that copy first.
+
+**Controller detected but access denied?**
+
+Review the [udev rule](70-bubblelights.rules). It grants the active local user access to the matching HID device. Install the rule from the project folder and reboot.
+
+```sh
+sudo install -o root -g root -m 0644 70-bubblelights.rules /etc/udev/rules.d/70-bubblelights.rules
+```
+
+**Start the editor and listener**
+
+As your regular user, launch `./editor.py` from the project folder and [save a pattern](#your-first-pattern). For a source install use these commands in place of the packaged service setup.
+
+```sh
+cd "$HOME/Projects/bubblelights"
+./bubblelights.py check
+systemctl --user enable --now "$PWD/bubblelights.service"
+systemctl --user is-active bubblelights.service
+```
+
+For other CLI commands, replace `bubblelights` with `./bubblelights.py` in the source folder.
+
+</details>
 
 <details>
 <summary><strong>Configure rules in TOML or preview from a terminal</strong></summary>
@@ -166,8 +220,8 @@ hold_ms = 1000
 Solid uses only the hold time. The following preview changes the physical lights. Rule numbers start at 1.
 
 ```sh
-./bubblelights.py check
-./bubblelights.py preview 1
+bubblelights check
+bubblelights preview 1
 ```
 
 </details>
@@ -175,7 +229,7 @@ Solid uses only the hold time. The following preview changes the physical lights
 <details>
 <summary><strong>Run tests without lighting hardware</strong></summary>
 
-Run from a graphical session for the GTK test. The integration test needs `dbus-run-session` and `dbus-daemon`. It uses a private bus, synthetic notifications and a fake lighting controller.
+Run from the source checkout in a graphical session for the GTK test. The integration test needs `dbus-run-session` and `dbus-daemon`. It uses a private bus, synthetic notifications and a fake lighting controller.
 
 ```sh
 /usr/bin/python3 -m unittest
@@ -191,6 +245,13 @@ bash test_bus.sh
 systemctl --user disable --now bubblelights.service
 ```
 
-For a full uninstall, remove the launcher at `${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.bubblelights.Editor.desktop` and any remaining service symlink at `~/.config/systemd/user/bubblelights.service`. If you installed the device rule solely for Bubblelights, remove `/etc/udev/rules.d/70-bubblelights.rules` and reboot. Keep your private settings folder if you want to reuse your rules.
+To uninstall the Debian package, close the editor and run the following. Your saved rules stay in `~/.config/bubblelights/`.
+
+```sh
+sudo apt remove bubblelights
+systemctl --user daemon-reload
+```
+
+For a source installation, remove the launcher at `${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.bubblelights.Editor.desktop` and any remaining service symlink at `~/.config/systemd/user/bubblelights.service`. If you installed the device rule solely for Bubblelights, remove `/etc/udev/rules.d/70-bubblelights.rules` and reboot. Keep your private settings folder if you want to reuse your rules.
 
 </details>
