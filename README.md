@@ -1,12 +1,13 @@
 <h1 align="center"><img src="docs/bubblelights.svg" alt="Bubblelights" width="100%"></h1>
 
 <p align="center">
+  <a href="LICENSE"><img src="docs/license.svg" alt="MIT License"></a><br>
   <strong>See who texted you at a glance.</strong><br>
   Turn BlueBubbles notifications into RGB lighting patterns on Linux.
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/TechMechanik/Bubblelights/releases/download/v1.0.0/bubblelights_1.0.0-1_all.deb">Download v1.0.0 (.deb)</a></strong> ·
+  <strong><a href="https://github.com/TechMechanik/Bubblelights/releases/download/v1.0.1/bubblelights_1.0.1-1_all.deb">Download v1.0.1 (.deb)</a></strong> ·
   <a href="#before-you-start">Compatibility</a> ·
   <a href="#install-on-gnome">Install</a> ·
   <a href="#your-first-pattern">First pattern</a> ·
@@ -34,7 +35,7 @@ Three pink flashes for a friend. Cyan and violet for the book club. A steady amb
 
 ## Install on GNOME
 
-**[Download Bubblelights 1.0.0 for Debian and Ubuntu](https://github.com/TechMechanik/Bubblelights/releases/download/v1.0.0/bubblelights_1.0.0-1_all.deb)** · [Release notes](https://github.com/TechMechanik/Bubblelights/releases/tag/v1.0.0)
+**[Download Bubblelights 1.0.1 for Debian and Ubuntu](https://github.com/TechMechanik/Bubblelights/releases/download/v1.0.1/bubblelights_1.0.1-1_all.deb)** · [Release notes](https://github.com/TechMechanik/Bubblelights/releases/tag/v1.0.1)
 
 The package includes the GNOME launcher, notification service and USB permission rule. APT installs the lighting and contact picker dependencies. You can skip Git, Python environment setup and `uv`.
 
@@ -61,13 +62,13 @@ Keep `~/.config/bubblelights/config.toml`. The packaged editor reads the same se
 Open a terminal in the folder containing the downloaded file. Check the SHA-256 before installing.
 
 ```sh
-echo '85d3ae57c0572418b37bc7bc52b6b82dc5f76c1c1cfbcefb03b6ede428d904d8  bubblelights_1.0.0-1_all.deb' | sha256sum -c -
+echo 'c9ee3ec1c02f27d010d070b688cd6f4c5fa204e273b40313caecc0624f2fc9bb  bubblelights_1.0.1-1_all.deb' | sha256sum -c -
 ```
 
 Continue only if the result says `OK`.
 
 ```sh
-sudo apt install ./bubblelights_1.0.0-1_all.deb
+sudo apt install ./bubblelights_1.0.1-1_all.deb
 ```
 
 If APT reports unmet dependencies, check your distribution's package versions. This build requires Python 3.11+, GTK 4.12+, libadwaita 1.5+, GLib 2.80+ and liquidctl 1.16+. See the [packaging guide](packaging/README.md) for build details.
@@ -255,3 +256,9 @@ systemctl --user daemon-reload
 For a source installation, remove the launcher at `${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.bubblelights.Editor.desktop` and any remaining service symlink at `~/.config/systemd/user/bubblelights.service`. If you installed the device rule solely for Bubblelights, remove `/etc/udev/rules.d/70-bubblelights.rules` and reboot. Keep your private settings folder if you want to reuse your rules.
 
 </details>
+
+## License
+
+Copyright © 2026 Eric Stoddard. Bubblelights is available under the [MIT License](LICENSE).
+
+You can use, modify and redistribute Bubblelights, including commercially. Keep the copyright and permission notices with copies or substantial portions of the software. The Debian package includes the license at `/usr/share/doc/bubblelights/copyright`.
