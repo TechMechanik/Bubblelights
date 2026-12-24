@@ -1,7 +1,8 @@
 <h1 align="center"><img src="docs/bubblelights.svg" alt="Bubblelights" width="100%"></h1>
 
 <p align="center">
-  <a href="LICENSE"><img src="docs/license.svg" alt="MIT License"></a><br>
+  <a href="LICENSE"><img src="docs/license.svg" alt="MIT License"></a>
+  <a href="AI_DISCLOSURE.md"><img src="docs/codex.svg" alt="Built with OpenAI Codex"></a><br>
   <strong>See who texted you at a glance.</strong><br>
   Turn BlueBubbles notifications into RGB lighting patterns on Linux.
 </p>
@@ -256,6 +257,12 @@ systemctl --user daemon-reload
 For a source installation, remove the launcher at `${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.bubblelights.Editor.desktop` and any remaining service symlink at `~/.config/systemd/user/bubblelights.service`. If you installed the device rule solely for Bubblelights, remove `/etc/udev/rules.d/70-bubblelights.rules` and reboot. Keep your private settings folder if you want to reuse your rules.
 
 </details>
+
+## Development and attribution
+
+**OpenAI Codex generated the original application code, tests, documentation and Debian packaging.** Eric Stoddard conceived Bubblelights, directed development, chose the features and confirmed the lights worked on his desktop.
+
+[How Bubblelights was built](AI_DISCLOSURE.md) describes who did what and how the software was tested. Code reviews, bug reports and contributions are welcome.
 
 ## License
 

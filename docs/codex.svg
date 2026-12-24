@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="178" height="22" viewBox="0 0 178 22" role="img" aria-label="Built with OpenAI Codex">
+  <title>Built with OpenAI Codex</title>
+  <rect width="178" height="22" rx="5" fill="#293146"/>
+  <path fill="#b289ff" d="M71 0h102q5 0 5 5v12q0 5-5 5H71z"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="11" text-anchor="middle">
+    <text x="35.5" y="15" fill="white">Built with</text>
+    <text x="124.5" y="15" font-weight="bold" fill="#10131e">OpenAI Codex</text>
+  </g>
+</svg>
