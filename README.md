@@ -2,7 +2,15 @@
 
 Give each BlueBubbles conversation a desktop lighting pattern. A Linux user service watches BlueBubbles notification titles on the session bus and drives all lighting channels of a Gigabyte RGB Fusion 2.0 5702 controller (048d:5702) through liquidctl.
 
-## Customize
+## Desktop editor
+
+Run `./install-editor.sh` from this checkout and open **Bubblelights** from the GNOME app menu. Alternatively run `./editor.py`. The editor uses GTK 4.12+ and libadwaita 1.5+ through PyGObject (Ubuntu packages gir1.2-gtk-4.0 and gir1.2-adw-1). Keep the checkout in place. After upgrading from the CLI-only version, restart the listener once with `systemctl --user restart bubblelights.service`.
+
+Choose **Add person** or **Add group**, type the title from the notification and click a color swatch. Choose a pattern and adjust the timings. **Preview** plays the draft on screen. **Test on LEDs** runs it on the controller and ends at the selected return color, even if unsaved. **Stop** ends playback early. The listener waits for hardware tests to finish.
+
+**Save** writes all conversations together. **Revert** reloads the last saved version. Saving rewrites the TOML and drops comments. Removing every rule disables matching. The editor and listener run independently.
+
+## Manual configuration
 
 Edit `~/.config/bubblelights/config.toml`. Changes take effect on the next notification. Start with [example.toml](example.toml). Keep real names in the private config, outside Git.
 
